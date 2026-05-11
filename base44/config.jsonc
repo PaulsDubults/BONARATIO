@@ -1,0 +1,9 @@
+{
+  "name": "Gr\u0101matved\u012bbas pakalpojumi Tukum\u0101. SIA Bona Ratio \u2013 uzticama, profesion\u0101la gr\u0101matved\u012bba J\u016bsu biznesam.",
+  "site": {
+    "installCommand": "npm install",
+    "buildCommand": "npm run build",
+    "serveCommand": "npm run dev",
+    "outputDirectory": "./dist"
+  }
+}
