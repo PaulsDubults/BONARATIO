@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Phone, Mail, MapPin, Check, Menu, X, ChevronRight } from "lucide-react";
+import { sendToEmail } from "@/lib/formsubmit";
 
 const LOGO_URL = "https://media.base44.com/images/public/69ea2ab869ddd86355d30c85/44a2e42ac_image.png";
 const HERO_BG = "https://media.base44.com/images/public/69ea2ab869ddd86355d30c85/a530f7c5f_image.png";
@@ -275,13 +276,26 @@ function Pricing() {
 function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Ziņojums no ${form.name}`);
-    const body = encodeURIComponent(`Vārds: ${form.name}\nE-pasts: ${form.email}\n\n${form.message}`);
-    window.location.href = `mailto:bona.ratio@gmail.com?subject=${subject}&body=${body}`;
-    setSent(true);
+    setSending(true);
+    setError(false);
+    try {
+      await sendToEmail("bona.ratio@gmail.com", {
+        _subject: `Jauns pieteikums no mājaslapas – ${form.name}`,
+        _replyto: form.email,
+        Vārds: form.name,
+        "E-pasts": form.email,
+        Ziņojums: form.message,
+      });
+      setSent(true);
+    } catch {
+      setError(true);
+    }
+    setSending(false);
   };
 
   return (
@@ -340,7 +354,7 @@ function Contact() {
         <div className="mt-10 max-w-3xl bg-white rounded-xl border border-border/50 p-7">
           <h3 className="text-lg font-semibold text-foreground mb-5">Rakstiet mums</h3>
           {sent ? (
-            <p className="text-base text-primary font-medium">Paldies! Jūsu e-pasta klients tika atvērts.</p>
+            <p className="text-base text-primary font-medium">Paldies! Ziņa nosūtīta. Atbildēsim pēc iespējas ātrāk.</p>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
@@ -378,11 +392,17 @@ function Contact() {
                   placeholder="Jūsu ziņojums..."
                 />
               </div>
+              {error && (
+                <p role="alert" className="text-sm text-red-700">
+                  Neizdevās nosūtīt ziņu. Lūdzu, rakstiet uz bona.ratio@gmail.com vai zvaniet.
+                </p>
+              )}
               <button
                 type="submit"
+                disabled={sending}
                 className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded font-semibold text-sm hover:bg-primary/90 transition-colors"
               >
-                Nosūtīt
+                {sending ? "Sūta…" : "Nosūtīt"}
                 <ChevronRight className="w-4 h-4" />
               </button>
             </form>
